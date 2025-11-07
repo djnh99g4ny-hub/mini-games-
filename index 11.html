@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Games • ألعاب بسيطة • Mini-jeux</title>
+  <style>
+    :root{
+      --bg:#0f1220;
+      --card:#171a2e;
+      --accent:#6ee7ff;
+      --accent2:#ff7ab6;
+      --text:#e9eef7;
+      --muted:#a7b0c4;
+      --win:#36d399;
+      --lose:#f87171;
+      --draw:#fbbf24;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background: radial-gradient(1200px 700px at 20% -10%, #1a1f3a 0%, var(--bg) 40%, #0b0e19 100%);
+      color:var(--text);
+    }
+    header{
+      max-width:980px; margin:20px auto; padding:16px;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px}
+    .logo{
+      width:36px; height:36px; border-radius:12px;
+      background: conic-gradient(from 200deg, var(--accent), var(--accent2), #9bffb4, var(--accent));
+      box-shadow:0 0 20px rgba(110,231,255,.4);
+    }
+    .lang-select{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+    .lang-select button{
+      background:transparent; border:1px solid #2a3258; color:var(--text);
+      padding:8px 10px; border-radius:10px; cursor:pointer; font-weight:600;
+    }
+    .lang-select button.active{border-color:var(--accent); box-shadow:0 0 12px rgba(110,231,255,.3)}
+    main{max-width:980px; margin:0 auto; padding:16px}
+    .grid{
+      display:grid; grid-template-columns:1fr; gap:16px;
+    }
+    @media(min-width:760px){ .grid{grid-template-columns:repeat(3,1fr)} }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+      border:1px solid #28304f; border-radius:16px; padding:16px;
+      backdrop-filter: blur(6px);
+    }
+    .card h2{margin:6px 0 10px; font-size:1.1rem}
+    .muted{color:var(--muted); font-size:.95rem}
+    .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .btn{
+      background:#202545; color:var(--text); border:1px solid #2a3258;
+      padding:10px 12px; border-radius:12px; cursor:pointer; font-weight:600;
+      transition:.15s; flex:1;
+    }
+    .btn:hover{transform:translateY(-1px); border-color:#3c4a7f}
+    .pill{display:inline-block; padding:6px 10px; border-radius:999px; background:#1c2142; border:1px solid #2a3258}
+    .score{display:flex; justify-content:space-between; margin-top:8px; font-weight:700}
+    .status{margin-top:10px; font-weight:700}
+    .win{color:var(--win)} .lose{color:var(--lose)} .draw{color:var(--draw)}
+    footer{max-width:980px; margin:20px auto; padding:16px; color:var(--muted); text-align:center}
+    /* RTL support */
+    [dir="rtl"] .grid{direction:rtl}
+    [dir="rtl"] .row{direction:rtl}
+    /* Small touch tweaks */
+    .btn:active{transform:scale(.98)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div id="siteTitle">Mini Games</div>
+    </div>
+    <div class="lang-select">
+      <span class="pill" id="langLabel">Language</span>
+      <button data-lang="ar">العربية</button>
+      <button data-lang="fr">Français</button>
+      <button data-lang="en" class="active">English</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="muted" id="siteDesc">
+      Three quick games. Tap to play. Best on mobile.
+    </p>
+
+    <div class="grid">
+      <!-- Rock Paper Scissors -->
+      <section class="card" id="rps">
+        <h2 id="rpsTitle">Rock • Paper • Scissors</h2>
+        <p class="muted" id="rpsDesc">Choose your move. First to 5 wins.</p>
+        <div class="row">
+          <button class="btn" data-move="rock" id="btnRock">🪨 Rock</button>
+          <button class="btn" data-move="paper" id="btnPaper">📄 Paper</button>
+          <button class="btn" data-move="scissors" id="btnScissors">✂️ Scissors</button>
+        </div>
+        <div class="score">
+          <div id="rpsScoreYou">You: 0</div>
+          <div id="rpsScoreBot">Bot: 0</div>
+        </div>
+        <div class="status" id="rpsStatus">Make your move!</div>
+      </section>
+
+      <!-- Football Penalty -->
+      <section class="card" id="football">
+        <h2 id="footTitle">Football Penalty</h2>
+        <p class="muted" id="footDesc">Tap to shoot. Aim left, center, or right.</p>
+        <div class="row">
+          <button class="btn" data-shot="left" id="footLeft">⬅️ Left</button>
+          <button class="btn" data-shot="center" id="footCenter">⬆️ Center</button>
+          <button class="btn" data-shot="right" id="footRight">➡️ Right</button>
+        </div>
+        <div class="score">
+          <div id="footScoreYou">You: 0</div>
+          <div id="footScoreBot">Goalie: 0</div>
+        </div>
+        <div class="status" id="footStatus">Pick a side to shoot.</div>
+      </section>
+
+      <!-- Basketball Shoot -->
+      <section class="card" id="basket">
+        <h2 id="basketTitle">Basket Shoot</h2>
+        <p class="muted" id="basketDesc">Tap when the power is in the green.</p>
+        <div class="row">
+          <button class="btn" id="basketShoot">🏀 Shoot</button>
+          <button class="btn" id="basketReset">🔄 Reset</button>
+        </div>
+        <div class="score">
+          <div id="basketScoreYou">Score: 0</div>
+          <div id="basketStreak">Streak: 0</div>
+        </div>
+        <div class="status" id="basketStatus">Power: ░░░░░</div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span id="footerText">Play, improve, and have fun. Built for phones.</span>
+  </footer>
+
+  <script>
+    // i18n strings
+    const t = {
+      en:{
+        siteTitle:"Mini Games",
+        siteDesc:"Three quick games. Tap to play. Best on mobile.",
+        langLabel:"Language",
+        rpsTitle:"Rock • Paper • Scissors",
+        rpsDesc:"Choose your move. First to 5 wins.",
+        btnRock:"🪨 Rock", btnPaper:"📄 Paper", btnScissors:"✂️ Scissors",
+        rpsScoreYou:(v)=>`You: ${v}`, rpsScoreBot:(v)=>`Bot: ${v}`,
+        rpsStatusStart:"Make your move!",
+        rpsWinRound:(u,b)=>`You: ${u} — Bot: ${b}. You win the round!`,
+        rpsLoseRound:(u,b)=>`You: ${u} — Bot: ${b}. Bot wins the round.`,
+        rpsDrawRound:(u,b)=>`You: ${u} — Bot: ${b}. Draw.`,
+        rpsWinGame:"You reached 5! You win 🎉 Tap any move to play again.",
+        rpsLoseGame:"Bot reached 5. Try again!",
+        footTitle:"Football Penalty",
+        footDesc:"Tap to shoot. Aim left, center, or right.",
+        footLeft:"⬅️ Left", footCenter:"⬆️ Center", footRight:"➡️ Right",
+        footScoreYou:(v)=>`You: ${v}`, footScoreBot:(v)=>`Goalie: ${v}`,
+        footShoot:"Pick a side to shoot.",
+        footGoal:"Goal! ⚽",
+        footSaved:"Saved by the goalie 🧤",
+        basketTitle:"Basket Shoot",
+        basketDesc:"Tap when the power is in the green.",
+        basketShoot:"🏀 Shoot", basketReset:"🔄 Reset",
+        basketScoreYou:(v)=>`Score: ${v}`, basketStreak:(v)=>`Streak: ${v}`,
+        basketPower:(bar)=>`Power: ${bar}`,
+        footer:"Play, improve, and have fun. Built for phones."
+      },
+      fr:{
+        siteTitle:"Mini-jeux",
+        siteDesc:"Trois jeux rapides. Touchez pour jouer. Idéal sur mobile.",
+        langLabel:"Langue",
+        rpsTitle:"Pierre • Feuille • Ciseaux",
+        rpsDesc:"Choisissez votre coup. Le premier à 5 gagne.",
+        btnRock:"🪨 Pierre", btnPaper:"📄 Feuille", btnScissors:"✂️ Ciseaux",
+        rpsScoreYou:(v)=>`Vous : ${v}`, rpsScoreBot:(v)=>`Bot : ${v}`,
+        rpsStatusStart:"Faites votre choix !",
+        rpsWinRound:(u,b)=>`Vous : ${u} — Bot : ${b}. Manche gagnée !`,
+        rpsLoseRound:(u,b)=>`Vous : ${u} — Bot : ${b}. Manche perdue.`,
+        rpsDrawRound:(u,b)=>`Vous : ${u} — Bot : ${b}. Égalité.`,
+        rpsWinGame:"Vous avez atteint 5 ! Victoire 🎉 Touchez pour rejouer.",
+        rpsLoseGame:"Le bot a atteint 5. Réessayez !",
+        footTitle:"Pénalty Football",
+        footDesc:"Touchez pour tirer. Visez gauche, centre ou droite.",
+        footLeft:"⬅️ Gauche", footCenter:"⬆️ Centre", footRight:"➡️ Droite",
+        footScoreYou:(v)=>`Vous : ${v}`, footScoreBot:(v)=>`Gardien : ${v}`,
+        footShoot:"Choisissez un côté pour tirer.",
+        footGoal:"But ! ⚽",
+        footSaved:"Arrêt du gardien 🧤",
+        basketTitle:"Tir Basket",
+        basketDesc:"Touchez quand la puissance est dans le vert.",
+        basketShoot:"🏀 Tirer", basketReset:"🔄 Réinitialiser",
+        basketScoreYou:(v)=>`Score : ${v}`, basketStreak:(v)=>`Série : ${v}`,
+        basketPower:(bar)=>`Puissance : ${bar}`,
+        footer:"Jouez, progressez et amusez-vous. Conçu pour mobile."
+      },
+      ar:{
+        siteTitle:"ألعاب بسيطة",
+        siteDesc:"ثلاث ألعاب سريعة. اضغط للعب. الأفضل على الهاتف.",
+        langLabel:"اللغة",
+        rpsTitle:"حجرة • ورقة • مقص",
+        rpsDesc:"اختر لعبتك. أول من يصل 5 يفوز.",
+        btnRock:"🪨 حجرة", btnPaper:"📄 ورقة", btnScissors:"✂️ مقص",
+        rpsScoreYou:(v)=>`أنت: ${v}`, rpsScoreBot:(v)=>`الروبوت: ${v}`,
+        rpsStatusStart:"ابدأ باختيارك!",
+        rpsWinRound:(u,b)=>`أنت: ${u} — الروبوت: ${b}. جولة فوز!`,
+        rpsLoseRound:(u,b)=>`أنت: ${u} — الروبوت: ${b}. الروبوت فاز بالجولة.`,
+        rpsDrawRound:(u,b)=>`أنت: ${u} — الروبوت: ${b}. تعادل.`,
+        rpsWinGame:"وصلت إلى 5! فوز 🎉 اضغط للعب مجدداً.",
+        rpsLoseGame:"الروبوت وصل 5. حاول مرة أخرى!",
+        footTitle:"تسديدات كرة قدم",
+        footDesc:"اضغط للتسديد. اختر يسار أو وسط أو يمين.",
+        footLeft:"⬅️ يسار", footCenter:"⬆️ وسط", footRight:"➡️ يمين",
+        footScoreYou:(v)=>`أنت: ${v}`, footScoreBot:(v)=>`الحارس: ${v}`,
+        footShoot:"اختر جهة للتسديد.",
+        footGoal:"هدف! ⚽",
+        footSaved:"تصدي من الحارس 🧤",
+        basketTitle:"تسديد كرة سلة",
+        basketDesc:"اضغط عندما تكون القوة في اللون الأخضر.",
+        basketShoot:"🏀 سدد", basketReset:"🔄 إعادة",
+        basketScoreYou:(v)=>`نتيجة: ${v}`, basketStreak:(v)=>`متتالية: ${v}`,
+        basketPower:(bar)=>`القوة: ${bar}`,
+        footer:"العب وتعلم واستمتع. مخصص للهاتف."
+      }
+    };
+
+    // Language handling
+    const langButtons = document.querySelectorAll('.lang-select button');
+    let currentLang = 'en';
+    function applyLang(l){
+      currentLang = l;
+      document.documentElement.lang = l;
+      document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';
+      const tr = t[l];
+      siteTitle.textContent = tr.siteTitle;
+      siteDesc.textContent = tr.siteDesc;
+      langLabel.textContent = tr.langLabel;
+
+      rpsTitle.textContent = tr.rpsTitle;
+      rpsDesc.textContent = tr.rpsDesc;
+      btnRock.textContent = tr.btnRock;
+      btnPaper.textContent = tr.btnPaper;
+      btnScissors.textContent = tr.btnScissors;
+      rpsScoreYou.textContent = tr.rpsScoreYou(rps.you);
+      rpsScoreBot.textContent = tr.rpsScoreBot(rps.bot);
+      rpsStatus.textContent = tr.rpsStatusStart;
+
+      footTitle.textContent = tr.footTitle;
+      footDesc.textContent = tr.footDesc;
+      footLeft.textContent = tr.footLeft;
+      footCenter.textContent = tr.footCenter;
+      footRight.textContent = tr.footRight;
+      footScoreYou.textContent = tr.footScoreYou(football.you);
+      footScoreBot.textContent = tr.footScoreBot(football.bot);
+      footStatus.textContent = tr.footShoot;
+
+      basketTitle.textContent = tr.basketTitle;
+      basketDesc.textContent = tr.basketDesc;
+      basketShoot.textContent = tr.basketShoot;
+      basketReset.textContent = tr.basketReset;
+      basketScoreYou.textContent = tr.basketScoreYou(basket.score);
+      basketStreak.textContent = tr.basketStreak(basket.streak);
+      basketStatus.textContent = tr.basketPower(basket.bar);
+      footerText.textContent = tr.footer;
+
+      langButtons.forEach(b=>{
+        b.classList.toggle('active', b.dataset.lang === l);
+      });
+    }
+    langButtons.forEach(b=>{
+      b.addEventListener('click', ()=> applyLang(b.dataset.lang));
+    });
+
+    // Rock Paper Scissors logic
+    const rps = { you:0, bot:0, moves:['rock','paper','scissors'] };
+    function rpsPlay(move){
+      const bot = rps.moves[Math.floor(Math.random()*3)];
+      const tr = t[currentLang];
+      const win = (move==='rock'&&bot==='scissors')||(move==='paper'&&bot==='rock')||(move==='scissors'&&bot==='paper');
+      const lose = (move==='rock'&&bot==='paper')||(move==='paper'&&bot==='scissors')||(move==='scissors'&&bot==='rock');
+      if(win){ rps.you++; rpsStatus.className='status win'; rpsStatus.textContent = tr.rpsWinRound(rps.you, rps.bot); }
+      else if(lose){ rps.bot++; rpsStatus.className='status lose'; rpsStatus.textContent = tr.rpsLoseRound(rps.you, rps.bot); }
+      else { rpsStatus.className='status draw'; rpsStatus.textContent = tr.rpsDrawRound(rps.you, rps.bot); }
+      rpsScoreYou.textContent = tr.rpsScoreYou(rps.you);
+      rpsScoreBot.textContent = tr.rpsScoreBot(rps.bot);
+      if(rps.you>=5 || rps.bot>=5){
+        if(rps.you>=5){ rpsStatus.className='status win'; rpsStatus.textContent = tr.rpsWinGame; }
+        else { rpsStatus.className='status lose'; rpsStatus.textContent = tr.rpsLoseGame; }
+        rps.you=0; rps.bot=0;
+      }
+    }
+    btnRock.addEventListener('click', ()=> rpsPlay('rock'));
+    btnPaper.addEventListener('click', ()=> rpsPlay('paper'));
+    btnScissors.addEventListener('click', ()=> rpsPlay('scissors'));
+
+    // Football penalty logic
+    const football = { you:0, bot:0, sides:['left','center','right'] };
+    function footPlay(side){
+      // Goalie dives randomly, small chance of guessing wrong even if same side due to speed.
+      const goalie = football.sides[Math.floor(Math.random()*3)];
+      const tr = t[currentLang];
+      const saved = (goalie === side) && Math.random() < 0.8; // 80% save if guessed
+      if(saved){ football.bot++; footStatus.className='status lose'; footStatus.textContent = tr.footSaved; }
+      else { football.you++; footStatus.className='status win'; footStatus.textContent = tr.footGoal; }
+      footScoreYou.textContent = tr.footScoreYou(football.you);
+      footScoreBot.textContent = tr.footScoreBot(football.bot);
+    }
+    footLeft.addEventListener('click', ()=> footPlay('left'));
+    footCenter.addEventListener('click', ()=> footPlay('center'));
+    footRight.addEventListener('click', ()=> footPlay('right'));
+
+    // Basketball shoot logic
+    const basket = { score:0, streak:0, power:0, dir:1, bar:'░░░░░' };
+    let powerTimer = setInterval(()=>{
+      basket.power += basket.dir*0.06;
+      if(basket.power>=1){ basket.power=1; basket.dir=-1; }
+      if(basket.power<=0){ basket.power=0; basket.dir=1; }
+      const blocks = 5;
+      const filled = Math.round(basket.power*blocks);
+      const bar = '█'.repeat(filled) + '░'.repeat(blocks-filled);
+      basket.bar = bar;
+      basketStatus.textContent = t[currentLang].basketPower(bar);
+    }, 60);
+
+    function basketShootFn(){
+      const p = basket.power;
+      // Green zone roughly middle 0.45 - 0.75
+      const success = p >= 0.45 && p <= 0.75;
+      if(success){ basket.score++; basket.streak++; basketStatus.className='status win'; basketStatus.textContent='✅'; }
+      else { basket.streak=0; basketStatus.className='status lose'; basketStatus.textContent='❌'; }
+      basketScoreYou.textContent = t[currentLang].basketScoreYou(basket.score);
+      basketStreak.textContent = t[currentLang].basketStreak(basket.streak);
+    }
+    basketShoot.addEventListener('click', basketShootFn);
+    basketReset.addEventListener('click', ()=>{
+      basket.score=0; basket.streak=0;
+      basketScoreYou.textContent = t[currentLang].basketScoreYou(basket.score);
+      basketStreak.textContent = t[currentLang].basketStreak(basket.streak);
+      basketStatus.className='status'; basketStatus.textContent = t[currentLang].basketPower(basket.bar);
+    });
+
+    // Initialize default language
+    applyLang('ar');
+  </script>
+</body>
+</html>
